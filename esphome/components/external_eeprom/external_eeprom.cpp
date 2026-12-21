@@ -391,26 +391,17 @@ uint8_t ExtEepromComponent::get_i2c_buffer_size() { return this->i2c_buffer_size
 
 // private functions
 void ExtEepromComponent::write_block_(uint8_t deviceaddr, uint32_t memaddr, const uint8_t *obj, uint8_t size) {
-  i2c::WriteBuffer buff[2];
   i2c::ErrorCode ret;
   // Check if the device has two address bytes
   if (this->get_address_size_bytes_() == 2) {
-    uint8_t maddr[] = {(uint8_t) (memaddr >> 8), (uint8_t) (memaddr & 0xFF)};
-    buff[0].data = maddr;
-    buff[0].len = 2;
-    buff[1].data = obj;
-    buff[1].len = size;
-    ret = this->bus_->writev(this->address_, buff, 2, true);
+    uint8_t maddr[] = {(uint8_t)(memaddr >> 8), (uint8_t)(memaddr & 0xFF)};
+    ret = this->bus_->write_prefixed(deviceaddr, maddr, sizeof(maddr), obj, size);
   } else {
-    uint8_t maddr[] = {(uint8_t) (memaddr & 0xFF)};
-    buff[0].data = maddr;
-    buff[0].len = 1;
-    buff[1].data = obj;
-    buff[1].len = size;
-    ret = this->bus_->writev(this->address_, buff, 2, true);
+    uint8_t maddr[] = {(uint8_t)(memaddr & 0xFF)};
+    ret = this->bus_->write_prefixed(deviceaddr, maddr, sizeof(maddr), obj, size);
   }
   if (ret != i2c::ERROR_OK) {
-    ESP_LOGE(TAG, "Write raise this error %d on writing data to this address %d", ret, memaddr);
+    ESP_LOGE(TAG, "Write error %d on writing data to address %ld, ret, memaddr);
   }
 }
 // @brief Sets the size of the device in bytes
