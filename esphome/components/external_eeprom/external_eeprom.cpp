@@ -208,7 +208,7 @@ void ExtEepromComponent::write(uint32_t memaddr, uint8_t *data_to_write, uint16_
   // Check to make sure write is inside device range
   if (memaddr + buffer_size >= this->memory_size_bytes_) {
     buffer_size = this->memory_size_bytes_ - memaddr;  // if not shorten the write to fit
-    ESP_LOGE(TAG, "Trying write data beyond device size, Address %d", (memaddr + buffer_size));
+    ESP_LOGE(TAG, "Trying write data beyond device size, Address %lu", (unsigned long)(memaddr + buffer_size));
   }
 
   uint16_t max_write_size = this->memory_page_size_bytes_;
@@ -401,7 +401,7 @@ void ExtEepromComponent::write_block_(uint8_t deviceaddr, uint32_t memaddr, cons
     ret = this->bus_->write_prefixed(deviceaddr, maddr, sizeof(maddr), obj, size);
   }
   if (ret != i2c::ERROR_OK) {
-    ESP_LOGE(TAG, "Write error %d on writing data to address %ld, ret, memaddr);
+    ESP_LOGE(TAG, "Write error %d on writing data to address %lu", (int) ret, (unsigned long) memaddr);    
   }
 }
 // @brief Sets the size of the device in bytes
